@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLink, whatsappUrl } from "@/components/Contact";
 import { ProductCard, ProductGridSkeleton } from "@/components/ProductCard";
+import { HeroSlider } from "@/components/HeroSlider";
+import { SubscribeForm } from "@/components/SubscribeForm";
 import { getLiveProducts } from "@/lib/data";
+import { getHeroSlides } from "@/lib/home-data";
 import { site } from "@/lib/site";
 import { totalStock } from "@/lib/stock";
 
@@ -28,7 +31,7 @@ export default function HomePage() {
     <>
       {/* Welcome */}
       <section className="overflow-hidden border-b border-ink/10">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-8 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-20">
           <div>
             <p className="text-[11px] uppercase tracking-[0.35em] text-wine">Karibu · Welcome to {site.name}</p>
             <h1 className="mt-6 font-display text-5xl leading-[1.04] sm:text-7xl">
@@ -46,17 +49,14 @@ export default function HomePage() {
                 The men&apos;s edit
               </Link>
             </div>
+            <a href="#updates" className="mt-6 inline-block text-xs uppercase tracking-[0.25em] text-wine underline underline-offset-8 hover:text-ink">
+              ✉ Get updates on new arrivals &amp; offers
+            </a>
           </div>
-          <div className="relative grid grid-cols-2 gap-4">
-            <div className="relative mt-12 aspect-[3/4] overflow-hidden shadow-xl">
-              <Image src="/demo/amber-jacaranda-burgundy-sequin-column-gown.jpg" alt="Sequin column gown" fill priority sizes="(min-width: 1024px) 25vw, 45vw" className="object-cover" />
-            </div>
-            <div className="relative aspect-[3/4] overflow-hidden shadow-xl">
-              <Image src="/demo/coral-savanna-emerald-tulle-evening-gown.jpg" alt="Tulle evening gown" fill priority sizes="(min-width: 1024px) 25vw, 45vw" className="object-cover" />
-            </div>
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ivory px-5 py-3 text-[11px] uppercase tracking-[0.25em] shadow-md">
-              New season · Red carpet ready
-            </div>
+          <div className="order-first lg:order-last">
+            <Suspense fallback={<div className="aspect-[4/5] animate-pulse bg-sand shadow-xl sm:aspect-[5/6]" />}>
+              <Showcase />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -123,6 +123,21 @@ export default function HomePage() {
         </Suspense>
       </section>
 
+      {/* Get updates */}
+      <section id="updates" className="scroll-mt-28 bg-wine text-ivory">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-2">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.35em] text-ivory/70">The Red Lady list</p>
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl">Be the first to know.</h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-ivory/75">
+              New arrivals, private sale days, holiday opening hours and styling events. No spam, only what&apos;s worth
+              your time.
+            </p>
+          </div>
+          <SubscribeForm />
+        </div>
+      </section>
+
       {/* Visit us */}
       <section id="visit" className="scroll-mt-28 border-t border-ink/10 bg-sand/40">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2">
@@ -170,6 +185,11 @@ export default function HomePage() {
       </section>
     </>
   );
+}
+
+async function Showcase() {
+  const slides = await getHeroSlides(5);
+  return <HeroSlider slides={slides} seconds={10} />;
 }
 
 function SectionHead({ title, href, subtitle }: { title: string; href: string; subtitle?: string }) {

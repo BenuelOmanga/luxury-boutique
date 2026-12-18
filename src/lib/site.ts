@@ -3,11 +3,11 @@
 // real business details, then set `contactsAreReal` to true so the
 // WhatsApp, email and social links become clickable.
 export const site = {
-  name: "Red Lady Boutique",
-  shortName: "Red Lady",
+  name: "The Red Lady Boutique",
+  shortName: "The Red Lady",
   tagline: "Luxury womenswear & celebrity style, Nairobi",
   description:
-    "Red Lady Boutique: luxury women's fashion and celebrity wear in Nairobi, Kenya. Dresses, evening gowns, handbags, shoes and a bespoke men's edit. Prices in Kenyan Shillings.",
+    "The Red Lady Boutique: luxury women's fashion and celebrity wear in Nairobi, Kenya. Dresses, evening gowns, handbags, shoes and a bespoke men's edit. Prices in Kenyan Shillings.",
 
   contactsAreReal: false,
 
@@ -31,6 +31,6 @@ export const site = {
   socials: [
     { name: "Instagram", handle: "@redladyboutique", url: "https://instagram.com/redladyboutique" },
     { name: "TikTok", handle: "@redladyboutique", url: "https://tiktok.com/@redladyboutique" },
-    { name: "Facebook", handle: "Red Lady Boutique", url: "https://facebook.com/redladyboutique" },
+    { name: "Facebook", handle: "The Red Lady Boutique", url: "https://facebook.com/redladyboutique" },
   ],
 };

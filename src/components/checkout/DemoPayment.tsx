@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { completeDemoPayment, type DemoPayState } from "@/app/actions/demo-payment";
 import { formatKES } from "@/lib/format";
+import { site } from "@/lib/site";
 
 type Method = "mpesa" | "airtel" | "card" | "apple_pay";
 
@@ -63,7 +64,7 @@ export function DemoPayment({ reference, total, orderNumber }: { reference: stri
             <div className="mx-auto mt-6 max-w-xs rounded-[2rem] border-8 border-ink bg-[#f2f2f2] p-5 shadow-xl">
               <p className="text-center text-[10px] uppercase tracking-widest text-stone">Demo phone screen</p>
               <p className="mt-3 text-sm">
-                Do you want to pay <strong>{formatKES(total)}</strong> to <strong>RED LADY BOUTIQUE</strong>?
+                Do you want to pay <strong>{formatKES(total)}</strong> to <strong>{site.name.toUpperCase()}</strong>?
               </p>
               <label className="mt-3 block text-sm">
                 Enter {wallet} PIN

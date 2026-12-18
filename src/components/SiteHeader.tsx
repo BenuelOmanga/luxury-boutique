@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getCurrentAnnouncements } from "@/lib/home-data";
+import { AnnouncementTicker } from "./AnnouncementTicker";
 import { site } from "@/lib/site";
 import { BagLink } from "./BagLink";
 import { ContactLink, whatsappUrl } from "./Contact";
@@ -10,16 +13,26 @@ const nav = [
   { href: "/#visit", label: "Visit us" },
 ];
 
+// Shown when the owner hasn't written any announcements (or none are current).
+const DEFAULT_ANNOUNCEMENTS = [
+  { id: "default-1", message: "Free delivery within Nairobi · Private fittings by appointment", link_path: null },
+];
+
+async function AnnouncementBar() {
+  const items = await getCurrentAnnouncements();
+  return <AnnouncementTicker items={items.length > 0 ? items : DEFAULT_ANNOUNCEMENTS} />;
+}
+
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-ivory/90 backdrop-blur">
-      <div className="bg-wine px-4 py-2 text-center text-[11px] uppercase tracking-[0.2em] text-ivory">
-        Free delivery within Nairobi · Private fittings by appointment
-      </div>
+      <Suspense fallback={<AnnouncementTicker items={DEFAULT_ANNOUNCEMENTS} />}>
+        <AnnouncementBar />
+      </Suspense>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="flex items-baseline gap-2" aria-label={`${site.name} home`}>
           <span className="whitespace-nowrap font-display text-2xl tracking-wide sm:text-3xl">
-            Red <em className="text-wine">Lady</em>
+            <span className="mr-1.5 text-lg sm:text-xl">The</span>Red <em className="text-wine">Lady</em>
           </span>
           <span className="hidden text-[10px] uppercase tracking-[0.35em] text-stone sm:inline">Boutique</span>
         </Link>
@@ -43,7 +56,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
         <div>
           <p className="font-display text-3xl text-ivory">
-            Red <em className="text-[#e0a3ad]">Lady</em>
+            <span className="mr-1.5 text-xl">The</span>Red <em className="text-[#e0a3ad]">Lady</em>
           </p>
           <p className="mt-3 text-sm leading-relaxed">{site.tagline}.</p>
         </div>

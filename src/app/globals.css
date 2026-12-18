@@ -26,3 +26,9 @@ body {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
+
+/* Progress line under the welcome-page product slider */
+@keyframes slide-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}

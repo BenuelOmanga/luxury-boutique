@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { isDemoImage, PRODUCT_IMAGES_BUCKET } from "@/lib/env";
 import { slugify } from "@/lib/slug";
 import { createSessionClient } from "@/lib/supabase/server";
+import { validateAnnouncement } from "@/lib/announcements";
 import { isUuid, validateProductInput } from "@/lib/validation";
 
 /** After a change, make sure every page (shop and admin) shows fresh data. */
@@ -131,4 +132,45 @@ export async function updateOrder(id: string, action: OrderAction) {
   const { error } = await supabase.rpc("admin_order_action", { p_order_id: id, p_action: action });
   if (error) console.error("admin_order_action failed", error.code, error.message);
   revalidatePath("/admin", "layout");
+}
+
+export type AnnouncementState = { error?: string; saved?: number };
+
+export async function addAnnouncement(prev: AnnouncementState, formData: FormData): Promise<AnnouncementState> {
+  const { supabase } = await requireAdmin();
+  const checked = validateAnnouncement({
+    message: formData.get("message"),
+    link: formData.get("link"),
+    from: formData.get("from"),
+    until: formData.get("until"),
+  });
+  if (!checked.ok) return { error: checked.error };
+  const { error } = await supabase.from("announcements").insert(checked.value);
+  if (error) {
+    console.error("announcement save failed", error.code, error.message);
+    return { error: "Sorry, it couldn't be saved. Please try again." };
+  }
+  refreshEverywhere();
+  return { saved: (prev.saved ?? 0) + 1 };
+}
+
+export async function setAnnouncementActive(id: string, active: boolean) {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id)) return;
+  await supabase.from("announcements").update({ is_active: active }).eq("id", id);
+  refreshEverywhere();
+}
+
+export async function deleteAnnouncement(id: string) {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id)) return;
+  await supabase.from("announcements").delete().eq("id", id);
+  refreshEverywhere();
+}
+
+export async function deleteSubscriber(id: string) {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id)) return;
+  await supabase.from("subscribers").delete().eq("id", id);
+  revalidatePath("/admin/subscribers");
 }

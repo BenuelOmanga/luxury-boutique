@@ -45,6 +45,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>When you order:</strong> your name, email address, mobile number, delivery address (if we deliver), and what you bought.</li>
           <li><strong>When you ask to be told a piece is back:</strong> your email address and the item.</li>
+          <li><strong>When you sign up for updates:</strong> your email address and/or WhatsApp number, and when you agreed.</li>
           <li><strong>Payments:</strong> handled by Paystack on its own secure page. We receive only the payment result, method (for example &ldquo;M-Pesa&rdquo; or &ldquo;card&rdquo;) and a reference. We never see or store your card number, M-Pesa PIN or bank details.</li>
           <li><strong>Your shopping bag</strong> is kept only in your own browser until you check out.</li>
         </ul>
@@ -56,9 +57,10 @@ export default function PrivacyPage() {
           <li>To take payment, prepare and deliver your order, and contact you about it (performing our contract with you).</li>
           <li>To keep sales and tax records (a legal obligation).</li>
           <li>To email you when an item is back in stock, only because you asked us to (your consent, which you can withdraw at any time).</li>
+          <li>To send news about new arrivals, offers and events by email or WhatsApp, only if you ticked the sign-up box (your consent). Every message tells you how to stop them, or just reply STOP.</li>
           <li>To keep the website and payments secure and prevent fraud (our legitimate interests).</li>
         </ul>
-        <p>We do not sell your data and we do not send marketing messages unless you separately agree to receive them.</p>
+        <p>We do not sell your data and we do not send marketing messages unless you agree to receive them.</p>
       </Section>
 
       <Section title="4. Who we share it with">
@@ -79,6 +81,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Order and payment records: 5 years, as Kenyan tax law requires. You may ask us to remove your contact details sooner; we then keep only the anonymous sale record.</li>
           <li>&ldquo;Notify me&rdquo; emails: until we have told you the item is back, or 12 months, whichever is sooner.</li>
+          <li>Updates sign-up: until you unsubscribe. We remove you as soon as you ask.</li>
           <li>Unpaid (abandoned) checkouts: deleted after 90 days.</li>
         </ul>
       </Section>
