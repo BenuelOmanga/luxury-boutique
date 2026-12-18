@@ -17,6 +17,17 @@ const API =
     ? process.env.PAYSTACK_API_BASE_FOR_TESTS
     : "https://api.paystack.co";
 
+/**
+ * "paystack" once a Paystack secret key is set in Vercel.
+ * Otherwise "demo": a built-in, clearly labelled pretend payment screen so
+ * the portfolio prototype works without any payment account. Setting
+ * DEMO_PAYMENTS=off switches the demo screen off completely.
+ */
+export function paymentsMode(): "paystack" | "demo" | "off" {
+  if (process.env.PAYSTACK_SECRET_KEY) return "paystack";
+  return process.env.DEMO_PAYMENTS === "off" ? "off" : "demo";
+}
+
 export function paystackSecretKey(): string {
   const key = process.env.PAYSTACK_SECRET_KEY;
   if (!key) throw new PaymentsNotConfigured("PAYSTACK_SECRET_KEY");

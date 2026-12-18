@@ -108,13 +108,13 @@ export function CheckoutForm() {
         </dl>
         <button type="submit" disabled={pending}
           className="mt-6 w-full bg-ink py-4 text-xs uppercase tracking-[0.3em] text-ivory hover:opacity-90 disabled:opacity-60">
-          {pending ? "Connecting to Paystack…" : `Pay ${formatKES(total)}`}
+          {pending ? "Connecting…" : `Pay ${formatKES(total)}`}
         </button>
         <p className="mt-4 text-xs leading-relaxed text-stone">
-          You&apos;ll choose M-Pesa, Airtel Money, card or Apple Pay on Paystack&apos;s secure page. We never see your card
+          You&apos;ll choose M-Pesa, Airtel Money, card or Apple Pay on the next, secure page. We never store your card
           number or PIN. Your items are only reserved once payment is confirmed.
         </p>
-        <p className="mt-2 text-xs font-medium text-wine">Demo shop: payments run in test mode and no real money is taken.</p>
+        <p className="mt-2 text-xs font-medium text-wine">Demo shop: payments are simulated and no real money is taken.</p>
       </aside>
     </form>
   );

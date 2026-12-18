@@ -27,7 +27,7 @@ export default function PrivacyPage() {
 
       {!site.contactsAreReal && (
         <p className="mt-6 border border-wine/30 bg-wine/5 p-4 text-sm text-wine">
-          This website is a portfolio demonstration. Payments run in test mode and the business details shown are
+          This website is a portfolio demonstration. Payments are simulated (no real money moves) and the business details shown are
           imaginary. Before real customers use it, the business owner will register with the Office of the Data
           Protection Commissioner and publish this notice with their real details.
         </p>

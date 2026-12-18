@@ -83,7 +83,7 @@ export function BagView() {
           </Link>
         )}
         <p className="mt-4 text-xs leading-relaxed text-stone">
-          Pay with M-Pesa, Airtel Money, Visa, Mastercard or Apple Pay on Paystack&apos;s secure page.
+          Pay securely with M-Pesa, Airtel Money, Visa, Mastercard or Apple Pay.
         </p>
       </aside>
     </div>

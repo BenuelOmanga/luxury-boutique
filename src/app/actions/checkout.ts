@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cleanBagItems, newPaymentReference, validateCheckout } from "@/lib/checkout";
-import { initializeTransaction } from "@/lib/paystack";
+import { initializeTransaction, paymentsMode } from "@/lib/paystack";
 import { createPublicClient } from "@/lib/supabase/server";
 import { createServiceClient, PaymentsNotConfigured } from "@/lib/supabase/service";
 
@@ -99,6 +99,10 @@ export async function startCheckout(_prev: CheckoutState, formData: FormData): P
   if (!checked.ok) return { errors: checked.errors, values };
   const d = checked.value;
   const reference = newPaymentReference();
+  const mode = paymentsMode();
+  if (mode === "off") {
+    return { values, message: "Online payment isn't switched on yet. Please contact us on WhatsApp to order." };
+  }
 
   let authorizationUrl: string;
   try {
@@ -127,15 +131,19 @@ export async function startCheckout(_prev: CheckoutState, formData: FormData): P
       return { values, message: "Sorry, we couldn't start your checkout. Please try again." };
     }
     const order = (data as { order_id: string; order_number: string; total_kes: number }[])[0];
-    const base = await siteUrl();
-    ({ authorizationUrl } = await initializeTransaction({
-      email: d.email,
-      amountKes: order.total_kes,
-      reference,
-      callbackUrl: `${base}/order/${reference}`,
-      orderNumber: order.order_number,
-      phone: d.phone,
-    }));
+    if (mode === "demo") {
+      authorizationUrl = `/pay/demo/${reference}`;
+    } else {
+      const base = await siteUrl();
+      ({ authorizationUrl } = await initializeTransaction({
+        email: d.email,
+        amountKes: order.total_kes,
+        reference,
+        callbackUrl: `${base}/order/${reference}`,
+        orderNumber: order.order_number,
+        phone: d.phone,
+      }));
+    }
   } catch (e) {
     if (e instanceof PaymentsNotConfigured) {
       console.error(e.message);

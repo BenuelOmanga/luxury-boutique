@@ -15,6 +15,10 @@ const channelName: Record<string, string> = {
   apple_pay: "Apple Pay",
   bank: "Bank",
   bank_transfer: "Bank transfer",
+  demo_mpesa: "M-Pesa (demo)",
+  demo_airtel_money: "Airtel Money (demo)",
+  demo_card: "Card (demo)",
+  demo_apple_pay: "Apple Pay (demo)",
 };
 
 export default function OrdersPage({ searchParams }: PageProps<"/admin/orders">) {
@@ -34,7 +38,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/orders
     <div>
       <AutoRefresh seconds={30} />
       <h1 className="text-3xl font-semibold">Orders</h1>
-      <p className="mt-1 text-stone">Online orders paid through Paystack. This page refreshes by itself.</p>
+      <p className="mt-1 text-stone">Orders paid on the website. This page refreshes by itself.</p>
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Which orders">
         {(Object.keys(ORDER_VIEWS) as OrderView[]).map((v) => {
