@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { site } from "@/lib/site";
 
@@ -21,7 +22,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           </Link>
         </div>
       </header>
-      <AdminTabs />
+      <Suspense fallback={<div className="h-14" />}>
+        <AdminTabs />
+      </Suspense>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
     </div>
   );
