@@ -37,10 +37,19 @@ export async function saveProduct(raw: unknown): Promise<SaveResult> {
     p_status: p.status,
     p_department: p.department,
     p_category: p.category,
-    p_sizes: p.sizes,
+    p_size_changes: p.sizes,
     p_images: p.images,
   });
 
+  if (error?.message?.startsWith("STOCK_BELOW_ZERO:")) {
+    const size = error.message.slice("STOCK_BELOW_ZERO:".length).slice(0, 30);
+    return {
+      ok: false,
+      errors: [
+        `You tried to remove more pieces of size "${size}" than are in stock. Some may have just sold. Please reload the page and try again.`,
+      ],
+    };
+  }
   if (error) {
     console.error("save_product failed", error.code, error.message);
     return { ok: false, errors: ["Sorry, the product could not be saved. Please try again."] };
@@ -111,4 +120,15 @@ export async function signOut() {
   const supabase = await createSessionClient();
   await supabase.auth.signOut();
   redirect("/admin/login");
+}
+
+export type OrderAction = "delivered" | "refunded" | "erase";
+
+/** Owner updates an order from the Orders tab. The database checks again. */
+export async function updateOrder(id: string, action: OrderAction) {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id) || !["delivered", "refunded", "erase"].includes(action)) return;
+  const { error } = await supabase.rpc("admin_order_action", { p_order_id: id, p_action: action });
+  if (error) console.error("admin_order_action failed", error.code, error.message);
+  revalidatePath("/admin", "layout");
 }

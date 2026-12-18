@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { BagLink } from "./BagLink";
 import { ContactLink, whatsappUrl } from "./Contact";
 
 const nav = [
@@ -17,17 +18,18 @@ export function SiteHeader() {
       </div>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="flex items-baseline gap-2" aria-label={`${site.name} home`}>
-          <span className="font-display text-2xl tracking-wide sm:text-3xl">
+          <span className="whitespace-nowrap font-display text-2xl tracking-wide sm:text-3xl">
             Red <em className="text-wine">Lady</em>
           </span>
           <span className="hidden text-[10px] uppercase tracking-[0.35em] text-stone sm:inline">Boutique</span>
         </Link>
         <nav className="flex items-center gap-4 text-[11px] uppercase tracking-[0.18em] sm:gap-7 sm:text-xs">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className={`hover:text-wine ${n.label === "Visit us" ? "hidden sm:inline" : ""}`}>
+            <Link key={n.href} href={n.href} className={`hover:text-wine ${n.label === "Visit us" || n.label === "Shop all" ? "hidden sm:inline" : ""}`}>
               {n.label}
             </Link>
           ))}
+          <BagLink />
         </nav>
       </div>
     </header>
@@ -74,7 +76,12 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-ivory/50 sm:flex-row sm:justify-between sm:px-8">
-          <p>© {site.name}. All prices in Kenyan Shillings (KSh).</p>
+          <p>
+            © {site.name}. All prices in Kenyan Shillings (KSh).{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-ivory">
+              Privacy Notice
+            </Link>
+          </p>
           {!site.contactsAreReal && <p>Portfolio demo: the address, contacts and brands shown are imaginary.</p>}
         </div>
       </div>

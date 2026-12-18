@@ -16,8 +16,8 @@ const good = {
   department: "women",
   category: "Evening Gowns",
   sizes: [
-    { label: "8", stock: "3" },
-    { label: "10", stock: 0 },
+    { label: "8", delta: "3", isNew: true },
+    { label: "10", delta: -2 },
   ],
   images: [photo],
 };
@@ -30,8 +30,8 @@ describe("validateProductInput", () => {
       expect(r.value.name).toBe("Silk Evening Gown");
       expect(r.value.priceKes).toBe(185000);
       expect(r.value.sizes).toEqual([
-        { label: "8", stock: 3 },
-        { label: "10", stock: 0 },
+        { label: "8", delta: 3 },
+        { label: "10", delta: -2 },
       ]);
     }
   });
@@ -42,16 +42,22 @@ describe("validateProductInput", () => {
     if (!r.ok) expect(r.errors).toHaveLength(3);
   });
 
-  it("rejects negative stock and duplicate sizes", () => {
-    const r = validateProductInput({
+  it("rejects a new size starting below zero, and duplicate sizes", () => {
+    const negativeNew = validateProductInput({ ...good, sizes: [{ label: "M", delta: -1, isNew: true }] });
+    expect(negativeNew.ok).toBe(false);
+    const dup = validateProductInput({
       ...good,
       sizes: [
-        { label: "M", stock: -1 },
-        { label: "S", stock: 1 },
-        { label: "s", stock: 2 },
+        { label: "S", delta: 1 },
+        { label: "s", delta: 2 },
       ],
     });
-    expect(r.ok).toBe(false);
+    expect(dup.ok).toBe(false);
+  });
+
+  it("allows removing pieces from an existing size", () => {
+    const r = validateProductInput({ ...good, sizes: [{ label: "M", delta: "-2" }] });
+    expect(r.ok && r.value.sizes[0]).toEqual({ label: "M", delta: -2 });
   });
 
   it("rejects photos from another product's folder or with odd paths", () => {

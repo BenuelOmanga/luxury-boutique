@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { requestBackInStock, type NotifyState } from "@/app/actions/notify";
+import { addToBag, useBag } from "@/lib/bag-store";
+import { BAG_LIMITS } from "@/lib/checkout";
 import { stockBadge } from "@/lib/stock";
 
 type Size = { label: string; stock: number };
@@ -24,8 +27,10 @@ export function ProductPurchase({
   // Pre-select the first size that is available (or the only size).
   const firstAvailable = sizes.find((s) => s.stock > 0) ?? sizes[0];
   const [selected, setSelected] = useState<string | undefined>(firstAvailable?.label);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; added: boolean } | null>(null);
+  const bag = useBag();
   const size = sizes.find((s) => s.label === selected);
+  const inBag = bag.find((i) => i.productId === productId && i.size === selected)?.quantity ?? 0;
   const badge = stockBadge(size?.stock ?? 0);
   const allOut = sizes.every((s) => s.stock <= 0);
 
@@ -69,18 +74,35 @@ export function ProductPurchase({
       <button
         type="button"
         disabled={!badge.canBuy}
-        onClick={() =>
-          setNotice(
-            preview
-              ? "Preview only. Shoppers will be able to pay here."
-              : "Secure checkout with M-Pesa and card is coming soon.",
-          )
-        }
+        onClick={() => {
+          if (preview || !size) {
+            setNotice({ text: "Preview only. Shoppers add this to their bag here.", added: false });
+            return;
+          }
+          if (inBag >= Math.min(size.stock, BAG_LIMITS.maxQuantity)) {
+            setNotice({ text: `You already have ${inBag} of this size in your bag, the most available.`, added: true });
+            return;
+          }
+          addToBag(productId, size.label, 1);
+          setNotice({ text: "Added to your bag.", added: true });
+        }}
         className="mt-4 w-full bg-ink py-4 text-xs uppercase tracking-[0.3em] text-ivory transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-stone/40 disabled:text-ivory"
       >
-        {badge.canBuy ? "Buy Now" : "Out of Stock"}
+        {badge.canBuy ? "Add to Bag" : "Out of Stock"}
       </button>
-      {notice && <p className="mt-3 text-sm text-stone">{notice}</p>}
+      {notice && (
+        <p className="mt-3 text-sm text-stone" role="status">
+          {notice.text}{" "}
+          {notice.added && (
+            <Link href="/bag" className="text-ink underline underline-offset-4">
+              View bag and pay
+            </Link>
+          )}
+        </p>
+      )}
+      {badge.canBuy && !preview && (
+        <p className="mt-3 text-xs text-stone">Pay securely with M-Pesa, Airtel Money, Visa, Mastercard or Apple Pay.</p>
+      )}
 
       {!badge.canBuy && size && (
         <NotifyMe key={size.label} productId={productId} sizeLabel={size.label} preview={preview} />

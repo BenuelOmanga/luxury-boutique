@@ -10,7 +10,12 @@ export type ProductInput = {
   status: ProductStatus;
   department: Department;
   category: string;
-  sizes: { label: string; stock: number }[];
+  /**
+   * Stock CHANGES, not totals: for a size that already exists, delta is
+   * added to whatever is in stock when the owner saves (+3 bought in,
+   * -1 damaged). For a brand-new size, delta is the starting stock.
+   */
+  sizes: { label: string; delta: number }[];
   images: string[];
 };
 
@@ -82,7 +87,7 @@ export function validateProductInput(raw: unknown): ValidationResult {
   if (!category) errors.push("Please choose a category.");
   else if (category.length > LIMITS.category) errors.push(`The category is too long (max ${LIMITS.category} letters).`);
 
-  const sizes: { label: string; stock: number }[] = [];
+  const sizes: { label: string; delta: number }[] = [];
   const rawSizes = Array.isArray(r.sizes) ? r.sizes : [];
   const seen = new Set<string>();
   if (rawSizes.length === 0) errors.push("Please add at least one size (use \"One Size\" if it has none).");
@@ -90,7 +95,8 @@ export function validateProductInput(raw: unknown): ValidationResult {
   for (const s of rawSizes.slice(0, LIMITS.maxSizes)) {
     const row = (s ?? {}) as Record<string, unknown>;
     const label = text(row.label);
-    const stock = wholeNumber(row.stock);
+    const delta = wholeNumber(row.delta);
+    const isNew = row.isNew === true;
     if (!label) {
       errors.push("Every size needs a name, like \"M\" or \"10\".");
       continue;
@@ -105,11 +111,15 @@ export function validateProductInput(raw: unknown): ValidationResult {
       continue;
     }
     seen.add(key);
-    if (stock === null || stock < 0 || stock > LIMITS.maxStock) {
+    if (isNew && (delta === null || delta < 0 || delta > LIMITS.maxStock)) {
       errors.push(`Please enter how many pieces of size "${label}" you have (0 or more).`);
       continue;
     }
-    sizes.push({ label, stock });
+    if (delta === null || Math.abs(delta) > LIMITS.maxStock) {
+      errors.push(`Please enter a whole number of pieces to add or remove for size "${label}".`);
+      continue;
+    }
+    sizes.push({ label, delta });
   }
 
   const images: string[] = [];

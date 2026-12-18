@@ -12,7 +12,13 @@ import type { Product } from "@/lib/types";
 import { CATEGORIES, DEPARTMENTS, type Department } from "@/lib/catalog";
 import { LIMITS } from "@/lib/validation";
 
-type SizeRow = { key: string; label: string; stock: string };
+/**
+ * A size row. `current` is the stock when the page opened (null = a new size).
+ * For existing sizes the owner types a CHANGE (+3 bought in, -1 damaged),
+ * which is added to the latest stock when saving, so a sale that happens
+ * while the form is open is never overwritten.
+ */
+type SizeRow = { key: string; label: string; current: number | null; change: string };
 type Photo = { path: string; saved: boolean };
 
 const QUICK_SIZES = [
@@ -40,7 +46,7 @@ export function ProductForm({ product }: { product?: Product }) {
   const [category, setCategory] = useState(product?.category ?? CATEGORIES.women[0]);
   const [visible, setVisible] = useState(product ? product.status === "active" : true);
   const [sizes, setSizes] = useState<SizeRow[]>(
-    product?.product_sizes.map((s) => ({ key: newKey(), label: s.label, stock: String(s.stock) })) ?? [],
+    product?.product_sizes.map((s) => ({ key: newKey(), label: s.label, current: s.stock, change: "0" })) ?? [],
   );
   const [photos, setPhotos] = useState<Photo[]>(
     product?.product_images.map((i) => ({ path: i.path, saved: true })) ?? [],
@@ -103,7 +109,7 @@ export function ProductForm({ product }: { product?: Product }) {
       const have = new Set(prev.map((s) => s.label.trim().toLowerCase()));
       const extra = labels
         .filter((l) => !have.has(l.toLowerCase()))
-        .map((label) => ({ key: newKey(), label, stock: "0" }));
+        .map((label) => ({ key: newKey(), label, current: null, change: "0" }));
       return [...prev, ...extra];
     });
   }
@@ -120,7 +126,7 @@ export function ProductForm({ product }: { product?: Product }) {
         status: visible ? "active" : "hidden",
         department,
         category,
-        sizes: sizes.map((s) => ({ label: s.label, stock: s.stock })),
+        sizes: sizes.map((s) => ({ label: s.label, delta: s.change.replace(/^\+/, ""), isNew: s.current === null })),
         images: photos.map((p) => p.path),
       });
       // On success the page moves to the product list, so we only get here on a problem.
@@ -262,7 +268,10 @@ export function ProductForm({ product }: { product?: Product }) {
       {/* Sizes & stock */}
       <section>
         <h2 className="text-2xl font-medium">3. Sizes and how many you have</h2>
-        <p className="mt-1 text-stone">Tap a set to add it, then type how many pieces of each size you have.</p>
+        <p className="mt-1 text-stone">
+          For sizes you already have, use <strong>+</strong> when new pieces arrive and <strong>−</strong> for damaged or
+          returned-to-supplier pieces. Online sales are taken off automatically.
+        </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {QUICK_SIZES.map((q) => (
             <button key={q.name} type="button" onClick={() => addSizes(q.sizes)}
@@ -270,33 +279,66 @@ export function ProductForm({ product }: { product?: Product }) {
               + {q.name}
             </button>
           ))}
-          <button type="button" onClick={() => setSizes((p) => [...p, { key: newKey(), label: "", stock: "0" }])}
+          <button type="button" onClick={() => setSizes((p) => [...p, { key: newKey(), label: "", current: null, change: "0" }])}
             className="rounded-full border border-ink/20 px-4 py-2">
             + Other size
           </button>
         </div>
         <div className="mt-4 space-y-3">
           {sizes.map((s, i) => {
-            const n = Number(s.stock);
-            const badge = Number.isInteger(n) && n >= 0 ? stockBadge(n) : null;
+            const update = (patch: Partial<SizeRow>) =>
+              setSizes((p) => p.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+            const remove = (
+              <button type="button" aria-label={`Remove size ${s.label}`}
+                onClick={() => setSizes((p) => p.filter((_, j) => j !== i))}
+                className="mb-1 rounded-lg border border-wine/30 px-4 py-4 text-wine">
+                ✕
+              </button>
+            );
+            if (s.current === null) {
+              const n = Number(s.change);
+              const badge = Number.isInteger(n) && n >= 0 ? stockBadge(n) : null;
+              return (
+                <div key={s.key} className="flex items-end gap-3 rounded-xl border border-ink/10 p-3">
+                  <label className="flex-1">
+                    <span className="text-sm text-stone">New size</span>
+                    <input className={input} value={s.label} maxLength={LIMITS.sizeLabel}
+                      onChange={(e) => update({ label: e.target.value })} />
+                  </label>
+                  <label className="w-28">
+                    <span className="text-sm text-stone">How many</span>
+                    <input className={input} value={s.change} inputMode="numeric"
+                      onChange={(e) => update({ change: e.target.value })} />
+                  </label>
+                  {remove}
+                  {badge && <span className="sr-only">{badge.label}</span>}
+                </div>
+              );
+            }
+            const change = Number(s.change.replace(/^\+/, ""));
+            const valid = Number.isInteger(change);
+            const after = valid ? s.current + change : null;
+            const step = (by: number) => update({ change: String((valid ? change : 0) + by) });
             return (
-              <div key={s.key} className="flex items-end gap-3 rounded-xl border border-ink/10 p-3">
-                <label className="flex-1">
-                  <span className="text-sm text-stone">Size</span>
-                  <input className={input} value={s.label} maxLength={LIMITS.sizeLabel}
-                    onChange={(e) => setSizes((p) => p.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))} />
-                </label>
-                <label className="w-28">
-                  <span className="text-sm text-stone">How many</span>
-                  <input className={input} value={s.stock} inputMode="numeric"
-                    onChange={(e) => setSizes((p) => p.map((r, j) => (j === i ? { ...r, stock: e.target.value } : r)))} />
-                </label>
-                <button type="button" aria-label={`Remove size ${s.label}`}
-                  onClick={() => setSizes((p) => p.filter((_, j) => j !== i))}
-                  className="mb-1 rounded-lg border border-wine/30 px-4 py-4 text-wine">
-                  ✕
-                </button>
-                {badge && <span className="sr-only">{badge.label}</span>}
+              <div key={s.key} className="rounded-xl border border-ink/10 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xl font-medium">Size {s.label}</p>
+                  <p className="text-lg text-stone">In stock now: <strong className="text-ink">{s.current}</strong></p>
+                  {remove}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <span className="text-base">Add or remove:</span>
+                  <button type="button" onClick={() => step(-1)} aria-label={`Remove one of size ${s.label}`}
+                    className="h-14 w-14 rounded-lg border border-ink/20 text-2xl">−</button>
+                  <input aria-label={`Change for size ${s.label}`} value={s.change} inputMode="numeric"
+                    onChange={(e) => update({ change: e.target.value })}
+                    className="h-14 w-20 rounded-lg border border-ink/20 bg-white text-center text-lg outline-none focus:border-ink" />
+                  <button type="button" onClick={() => step(1)} aria-label={`Add one of size ${s.label}`}
+                    className="h-14 w-14 rounded-lg border border-ink/20 text-2xl">+</button>
+                  <span className={`text-base ${after !== null && after < 0 ? "text-wine" : "text-stone"}`}>
+                    {after === null ? "Type a whole number, like 3 or -1" : after < 0 ? "That is more than you have" : `After saving: ${after}`}
+                  </span>
+                </div>
               </div>
             );
           })}
