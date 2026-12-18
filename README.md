@@ -84,6 +84,8 @@ You need two free accounts. You don't need to install anything to get the site o
 2. Open [`supabase/migrations/0001_phase1_catalog.sql`](supabase/migrations/0001_phase1_catalog.sql)
    on GitHub, click the **Copy raw file** button, and paste it into the editor.
 3. Click **Run**. You should see "Success. No rows returned".
+4. Do the same with [`supabase/migrations/0002_api_grants.sql`](supabase/migrations/0002_api_grants.sql)
+   in a new query. (Newer Supabase projects need this so the website may reach the tables.)
 
 ### Step 3: Turn off public sign-ups
 
@@ -103,7 +105,9 @@ Only the owner should have an account.
    select id from auth.users where email = 'owner@example.com';
    ```
 
-   It should say "Success. 1 row affected".
+   It will say "Success. No rows returned". To check it worked, run
+   `select u.email from public.admins a join auth.users u on u.id = a.user_id;`
+   and you should see the owner's email.
 
 ### Step 5: Put the website online with Vercel
 

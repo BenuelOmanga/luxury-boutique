@@ -6,6 +6,12 @@ import type { Product } from "@/lib/types";
 export const PRODUCT_COLUMNS =
   "id, slug, name, brand, description, price_kes, status, created_at, product_sizes (id, label, stock, sort_order), product_images (id, path, sort_order)";
 
+/** Logs the database's reason (visible in Vercel → Logs), then stops the page. */
+function failWith(message: string, error: { code?: string; message?: string }): never {
+  console.error(`${message} [${error.code ?? "?"}] ${error.message ?? ""}`);
+  throw new Error(message);
+}
+
 export function sortProductParts(p: Product): Product {
   return {
     ...p,
@@ -32,7 +38,7 @@ export async function getLiveProducts(options: { brand?: string; limit?: number 
   if (options.brand) query = query.eq("brand", options.brand);
   if (options.limit) query = query.limit(options.limit);
   const { data, error } = await query;
-  if (error) throw new Error("Could not load products.");
+  if (error) failWith("Could not load products.", error);
   return (data as unknown as Product[]).map(sortProductParts);
 }
 
@@ -46,7 +52,7 @@ export async function getLiveProductBySlug(slug: string) {
     .eq("slug", slug)
     .eq("status", "active")
     .maybeSingle();
-  if (error) throw new Error("Could not load this product.");
+  if (error) failWith("Could not load this product.", error);
   return data ? sortProductParts(data as unknown as Product) : null;
 }
 
@@ -54,6 +60,6 @@ export async function getLiveBrands() {
   await connection();
   const supabase = createPublicClient();
   const { data, error } = await supabase.from("products").select("brand").eq("status", "active");
-  if (error) throw new Error("Could not load brands.");
+  if (error) failWith("Could not load brands.", error);
   return [...new Set(data.map((r) => r.brand as string))].sort((a, b) => a.localeCompare(b));
 }
