@@ -28,6 +28,9 @@ This is a **portfolio prototype**, built in phases:
 - Edit, **hide** (keep it but take it off the shop) or **delete** (with an "Are you sure?" step).
 - **Preview** exactly what shoppers see, even for hidden products.
 - See who asked to be told when a product is back.
+- **Dashboard** (`/admin/dashboard`, opens after sign-in): live sales with a period filter
+  (today, 7 days, 30 days, 3, 6 and 12 months) and a chart, today vs a usual day, out-of-stock and
+  almost-gone lists, best sellers, slow movers, and inventory (bought in, sold, remaining) per size.
 
 ## How it is kept safe
 
@@ -97,6 +100,9 @@ You need two free accounts. You don't need to install anything to get the site o
 6. Optional, for a full-looking demo shop: run [`supabase/seed_demo.sql`](supabase/seed_demo.sql). It adds 63
    imaginary products (54 women, 9 men) with invented brands and built-in demo photos. The file's
    first lines show how to remove them all again.
+7. For the owner dashboard, run [`supabase/migrations/0004_orders_and_dashboard.sql`](supabase/migrations/0004_orders_and_dashboard.sql),
+   then optionally [`supabase/seed_demo_sales.sql`](supabase/seed_demo_sales.sql) for 12 months of imaginary sales
+   (marked as demo; real orders replace them once checkout is live).
 
 ### Step 3: Turn off public sign-ups
 

@@ -104,7 +104,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
     return { error: "This account is not allowed to manage the shop.", email };
   }
 
-  redirect("/admin");
+  redirect("/admin/dashboard");
 }
 
 export async function signOut() {
