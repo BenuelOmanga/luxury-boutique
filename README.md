@@ -45,6 +45,12 @@ This is a **portfolio prototype**, built in phases:
   Before real customers use this, the business must register with Kenya's Office of the Data
   Protection Commissioner and publish a privacy notice.
 
+## Demo content
+
+The brands, products, address, phone number, email and social handles are **imaginary**, for the
+portfolio demo. Real details go in [`src/lib/site.ts`](src/lib/site.ts); set `contactsAreReal` to
+`true` there and the WhatsApp, email and social links become clickable.
+
 ## Tech
 
 - [Next.js](https://nextjs.org) website (TypeScript, Tailwind CSS)
@@ -86,6 +92,11 @@ You need two free accounts. You don't need to install anything to get the site o
 3. Click **Run**. You should see "Success. No rows returned".
 4. Do the same with [`supabase/migrations/0002_api_grants.sql`](supabase/migrations/0002_api_grants.sql)
    in a new query. (Newer Supabase projects need this so the website may reach the tables.)
+5. Do the same with [`supabase/migrations/0003_departments_and_demo_photos.sql`](supabase/migrations/0003_departments_and_demo_photos.sql)
+   (adds Women/Men and categories).
+6. Optional, for a full-looking demo shop: run [`supabase/seed_demo.sql`](supabase/seed_demo.sql). It adds 63
+   imaginary products (54 women, 9 men) with invented brands and built-in demo photos. The file's
+   first lines show how to remove them all again.
 
 ### Step 3: Turn off public sign-ups
 

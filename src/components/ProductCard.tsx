@@ -15,17 +15,17 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           <ProductImage
             path={cover}
             alt={`${product.brand} ${product.name}`}
-            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+            sizes="(min-width: 1024px) 24vw, 48vw"
             priority={priority}
           />
         </div>
-        <div className="absolute left-3 top-3">
-          <StockBadge quantity={stock} className="bg-ivory/90 backdrop-blur" />
+        <div className="absolute left-3 top-3 rounded-full bg-ivory shadow-sm">
+          <StockBadge quantity={stock} />
         </div>
       </div>
       <div className="mt-4 space-y-1">
         <p className="text-[11px] uppercase tracking-[0.2em] text-stone">{product.brand}</p>
-        <h3 className="font-display text-xl leading-snug">{product.name}</h3>
+        <h3 className="font-display text-lg leading-snug sm:text-xl">{product.name}</h3>
         <p className="text-sm">{formatKES(product.price_kes)}</p>
       </div>
     </Link>
@@ -34,7 +34,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
 export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="animate-pulse">
           <div className="aspect-[3/4] bg-sand" />
