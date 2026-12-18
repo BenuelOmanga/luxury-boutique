@@ -1,4 +1,4 @@
-# Maison Amani: luxury boutique (portfolio prototype)
+# Red Lady Boutique: luxury boutique (portfolio prototype)
 
 A luxury women's fashion and celebrity-wear shop for Kenya, with prices in Kenyan Shillings.
 This is a **portfolio prototype**, built in phases:
