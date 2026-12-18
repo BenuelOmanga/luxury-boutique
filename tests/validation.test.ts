@@ -13,6 +13,8 @@ const good = {
   description: "Floor-length silk.",
   priceKes: "185000",
   status: "active",
+  department: "women",
+  category: "Evening Gowns",
   sizes: [
     { label: "8", stock: "3" },
     { label: "10", stock: 0 },
@@ -79,5 +81,18 @@ describe("helpers", () => {
   it("checks emails", () => {
     expect(normaliseEmail(" Jane@Example.com ")).toBe("jane@example.com");
     expect(normaliseEmail("not-an-email")).toBeNull();
+  });
+});
+
+describe("demo photos and categories", () => {
+  it("accepts built-in demo photos", () => {
+    expect(validateProductInput({ ...good, images: ["demo/silk-gown-1.jpg"] }).ok).toBe(true);
+  });
+  it("requires a category", () => {
+    expect(validateProductInput({ ...good, category: " " }).ok).toBe(false);
+  });
+  it("defaults unknown departments to women", () => {
+    const r = validateProductInput({ ...good, department: "kids" });
+    expect(r.ok && r.value.department).toBe("women");
   });
 });

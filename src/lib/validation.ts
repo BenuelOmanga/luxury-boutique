@@ -1,3 +1,4 @@
+import { isDepartment, type Department } from "./catalog";
 import type { ProductStatus } from "./types";
 
 export type ProductInput = {
@@ -7,6 +8,8 @@ export type ProductInput = {
   description: string;
   priceKes: number;
   status: ProductStatus;
+  department: Department;
+  category: string;
   sizes: { label: string; stock: number }[];
   images: string[];
 };
@@ -17,6 +20,7 @@ export type ValidationResult =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const IMAGE_FILE = /^[0-9a-f-]{36}\.(webp|jpg|jpeg|png)$/;
+const DEMO_IMAGE = /^demo\/[a-z0-9-]{1,140}\.jpg$/;
 
 export const LIMITS = {
   name: 120,
@@ -27,6 +31,7 @@ export const LIMITS = {
   maxImages: 10,
   maxStock: 100000,
   maxPrice: 100_000_000,
+  category: 40,
 };
 
 function text(v: unknown): string {
@@ -72,6 +77,11 @@ export function validateProductInput(raw: unknown): ValidationResult {
 
   const status: ProductStatus = r.status === "hidden" ? "hidden" : "active";
 
+  const department: Department = isDepartment(r.department) ? r.department : "women";
+  const category = text(r.category);
+  if (!category) errors.push("Please choose a category.");
+  else if (category.length > LIMITS.category) errors.push(`The category is too long (max ${LIMITS.category} letters).`);
+
   const sizes: { label: string; stock: number }[] = [];
   const rawSizes = Array.isArray(r.sizes) ? r.sizes : [];
   const seen = new Set<string>();
@@ -106,6 +116,10 @@ export function validateProductInput(raw: unknown): ValidationResult {
   const rawImages = Array.isArray(r.images) ? r.images : [];
   if (rawImages.length > LIMITS.maxImages) errors.push(`Too many photos (max ${LIMITS.maxImages}).`);
   for (const p of rawImages.slice(0, LIMITS.maxImages)) {
+    if (typeof p === "string" && DEMO_IMAGE.test(p)) {
+      if (!images.includes(p)) images.push(p);
+      continue;
+    }
     const [folder, file, extra] = typeof p === "string" ? p.split("/") : [];
     if (folder !== id || !file || extra !== undefined || !IMAGE_FILE.test(file)) {
       errors.push("One of the photos could not be saved. Please remove it and add it again.");
@@ -124,6 +138,8 @@ export function validateProductInput(raw: unknown): ValidationResult {
       description,
       priceKes: priceKes as number,
       status,
+      department,
+      category,
       sizes,
       images,
     },

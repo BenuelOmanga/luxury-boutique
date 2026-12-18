@@ -15,6 +15,8 @@ export type ProductImage = {
 
 export type Product = {
   id: string;
+  department: "women" | "men";
+  category: string;
   slug: string;
   name: string;
   brand: string;

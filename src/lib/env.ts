@@ -16,7 +16,13 @@ export function supabaseEnv() {
 
 export const PRODUCT_IMAGES_BUCKET = "product-images";
 
+export function isDemoImage(path: string): boolean {
+  return path.startsWith("demo/");
+}
+
 export function publicImageUrl(path: string): string {
+  // Demo photos ship with the website itself (public/demo).
+  if (isDemoImage(path)) return `/${path}`;
   const { url } = supabaseEnv();
   return `${url}/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/${path}`;
 }

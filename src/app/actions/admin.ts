@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { PRODUCT_IMAGES_BUCKET } from "@/lib/env";
+import { isDemoImage, PRODUCT_IMAGES_BUCKET } from "@/lib/env";
 import { slugify } from "@/lib/slug";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isUuid, validateProductInput } from "@/lib/validation";
@@ -35,6 +35,8 @@ export async function saveProduct(raw: unknown): Promise<SaveResult> {
     p_description: p.description,
     p_price_kes: p.priceKes,
     p_status: p.status,
+    p_department: p.department,
+    p_category: p.category,
     p_sizes: p.sizes,
     p_images: p.images,
   });
@@ -44,7 +46,7 @@ export async function saveProduct(raw: unknown): Promise<SaveResult> {
     return { ok: false, errors: ["Sorry, the product could not be saved. Please try again."] };
   }
 
-  const toDelete = (removed as string[] | null) ?? [];
+  const toDelete = ((removed as string[] | null) ?? []).filter((path) => !isDemoImage(path));
   if (toDelete.length > 0) {
     await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove(toDelete);
   }
@@ -70,8 +72,9 @@ export async function deleteProduct(id: string) {
 
   const { data: images } = await supabase.from("product_images").select("path").eq("product_id", id);
   const { error } = await supabase.from("products").delete().eq("id", id);
-  if (!error && images && images.length > 0) {
-    await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove(images.map((i) => i.path));
+  const uploaded = (images ?? []).map((i) => i.path).filter((p) => !isDemoImage(p));
+  if (!error && uploaded.length > 0) {
+    await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove(uploaded);
   }
   refreshEverywhere();
   redirect("/admin?deleted=1");
@@ -101,7 +104,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
     return { error: "This account is not allowed to manage the shop.", email };
   }
 
-  redirect("/admin");
+  redirect("/admin/dashboard");
 }
 
 export async function signOut() {

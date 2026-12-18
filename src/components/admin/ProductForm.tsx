@@ -9,6 +9,7 @@ import { resizeForUpload } from "@/lib/image-resize";
 import { stockBadge } from "@/lib/stock";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { Product } from "@/lib/types";
+import { CATEGORIES, DEPARTMENTS, type Department } from "@/lib/catalog";
 import { LIMITS } from "@/lib/validation";
 
 type SizeRow = { key: string; label: string; stock: string };
@@ -35,6 +36,8 @@ export function ProductForm({ product }: { product?: Product }) {
   const [brand, setBrand] = useState(product?.brand ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [price, setPrice] = useState(product ? String(product.price_kes) : "");
+  const [department, setDepartment] = useState<Department>(product?.department ?? "women");
+  const [category, setCategory] = useState(product?.category ?? CATEGORIES.women[0]);
   const [visible, setVisible] = useState(product ? product.status === "active" : true);
   const [sizes, setSizes] = useState<SizeRow[]>(
     product?.product_sizes.map((s) => ({ key: newKey(), label: s.label, stock: String(s.stock) })) ?? [],
@@ -115,6 +118,8 @@ export function ProductForm({ product }: { product?: Product }) {
         description,
         priceKes: price.replace(/[,\s]/g, ""),
         status: visible ? "active" : "hidden",
+        department,
+        category,
         sizes: sizes.map((s) => ({ label: s.label, stock: s.stock })),
         images: photos.map((p) => p.path),
       });
@@ -208,6 +213,29 @@ export function ProductForm({ product }: { product?: Product }) {
       {/* Details */}
       <section className="space-y-5">
         <h2 className="text-2xl font-medium">2. Details</h2>
+        <div>
+          <span className="text-lg">Who is it for?</span>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            {DEPARTMENTS.map((d) => (
+              <button key={d.id} type="button" aria-pressed={department === d.id}
+                onClick={() => {
+                  setDepartment(d.id);
+                  if (!CATEGORIES[d.id].includes(category)) setCategory(CATEGORIES[d.id][0]);
+                }}
+                className={`rounded-xl border-2 py-4 text-lg ${department === d.id ? "border-ink" : "border-ink/10"}`}>
+                {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="block">
+          <span className="text-lg">Category</span>
+          <select className={input} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {[...new Set([...CATEGORIES[department], category])].map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
         <label className="block">
           <span className="text-lg">Brand</span>
           <input className={input} value={brand} onChange={(e) => setBrand(e.target.value)}

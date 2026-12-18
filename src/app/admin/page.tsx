@@ -68,7 +68,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm uppercase tracking-wider text-stone">{product.brand}</p>
+                    <p className="text-sm uppercase tracking-wider text-stone">
+                      {product.brand} · {product.department === "men" ? "Men" : "Women"} · {product.category}
+                    </p>
                     <p className="truncate text-xl font-medium">{product.name}</p>
                     <p className="text-lg">{formatKES(product.price_kes)}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">

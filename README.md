@@ -1,4 +1,4 @@
-# Maison Amani: luxury boutique (portfolio prototype)
+# Red Lady Boutique: luxury boutique (portfolio prototype)
 
 A luxury women's fashion and celebrity-wear shop for Kenya, with prices in Kenyan Shillings.
 This is a **portfolio prototype**, built in phases:
@@ -28,6 +28,9 @@ This is a **portfolio prototype**, built in phases:
 - Edit, **hide** (keep it but take it off the shop) or **delete** (with an "Are you sure?" step).
 - **Preview** exactly what shoppers see, even for hidden products.
 - See who asked to be told when a product is back.
+- **Dashboard** (`/admin/dashboard`, opens after sign-in): live sales with a period filter
+  (today, 7 days, 30 days, 3, 6 and 12 months) and a chart, today vs a usual day, out-of-stock and
+  almost-gone lists, best sellers, slow movers, and inventory (bought in, sold, remaining) per size.
 
 ## How it is kept safe
 
@@ -44,6 +47,12 @@ This is a **portfolio prototype**, built in phases:
 - **Data protection.** Notify Me stores only an email, product and size, for that purpose only.
   Before real customers use this, the business must register with Kenya's Office of the Data
   Protection Commissioner and publish a privacy notice.
+
+## Demo content
+
+The brands, products, address, phone number, email and social handles are **imaginary**, for the
+portfolio demo. Real details go in [`src/lib/site.ts`](src/lib/site.ts); set `contactsAreReal` to
+`true` there and the WhatsApp, email and social links become clickable.
 
 ## Tech
 
@@ -84,6 +93,16 @@ You need two free accounts. You don't need to install anything to get the site o
 2. Open [`supabase/migrations/0001_phase1_catalog.sql`](supabase/migrations/0001_phase1_catalog.sql)
    on GitHub, click the **Copy raw file** button, and paste it into the editor.
 3. Click **Run**. You should see "Success. No rows returned".
+4. Do the same with [`supabase/migrations/0002_api_grants.sql`](supabase/migrations/0002_api_grants.sql)
+   in a new query. (Newer Supabase projects need this so the website may reach the tables.)
+5. Do the same with [`supabase/migrations/0003_departments_and_demo_photos.sql`](supabase/migrations/0003_departments_and_demo_photos.sql)
+   (adds Women/Men and categories).
+6. Optional, for a full-looking demo shop: run [`supabase/seed_demo.sql`](supabase/seed_demo.sql). It adds 63
+   imaginary products (54 women, 9 men) with invented brands and built-in demo photos. The file's
+   first lines show how to remove them all again.
+7. For the owner dashboard, run [`supabase/migrations/0004_orders_and_dashboard.sql`](supabase/migrations/0004_orders_and_dashboard.sql),
+   then optionally [`supabase/seed_demo_sales.sql`](supabase/seed_demo_sales.sql) for 12 months of imaginary sales
+   (marked as demo; real orders replace them once checkout is live).
 
 ### Step 3: Turn off public sign-ups
 
@@ -103,7 +122,9 @@ Only the owner should have an account.
    select id from auth.users where email = 'owner@example.com';
    ```
 
-   It should say "Success. 1 row affected".
+   It will say "Success. No rows returned". To check it worked, run
+   `select u.email from public.admins a join auth.users u on u.id = a.user_id;`
+   and you should see the owner's email.
 
 ### Step 5: Put the website online with Vercel
 

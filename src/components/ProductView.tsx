@@ -1,4 +1,5 @@
 import { formatKES } from "@/lib/format";
+import { ContactLink, whatsappUrl } from "./Contact";
 import type { Product } from "@/lib/types";
 import { ProductGallery } from "./ProductGallery";
 import { ProductPurchase } from "./ProductPurchase";
@@ -12,7 +13,9 @@ export function ProductView({ product, preview = false }: { product: Product; pr
         paths={product.product_images.map((i) => i.path)}
       />
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <p className="text-[11px] uppercase tracking-[0.3em] text-gold">{product.brand}</p>
+        <p className="text-[11px] uppercase tracking-[0.3em] text-gold">
+          {product.brand} <span className="text-stone">· {product.department === "men" ? "Men" : "Women"} · {product.category}</span>
+        </p>
         <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">{product.name}</h1>
         <p className="mt-4 text-lg">{formatKES(product.price_kes)}</p>
         <ProductPurchase
@@ -20,6 +23,15 @@ export function ProductView({ product, preview = false }: { product: Product; pr
           sizes={product.product_sizes.map((s) => ({ label: s.label, stock: s.stock }))}
           preview={preview}
         />
+        <p className="mt-6 text-sm text-stone">
+          Questions about fit?{" "}
+          <ContactLink
+            href={whatsappUrl(`Hello Red Lady, I have a question about the ${product.brand} ${product.name}.`)}
+            className="text-ink underline underline-offset-4"
+          >
+            Ask a stylist on WhatsApp
+          </ContactLink>
+        </p>
         {product.description && (
           <div className="mt-10 border-t border-ink/10 pt-8">
             <h2 className="text-[11px] uppercase tracking-[0.25em] text-stone">Details</h2>
