@@ -8,7 +8,6 @@ const input = "mt-2 w-full rounded-lg border border-ink/20 bg-white px-4 py-4 te
 
 export function AnnouncementForm() {
   const [state, action, pending] = useActionState<AnnouncementState, FormData>(addAnnouncement, {});
-  const [text, setText] = useState("");
 
   return (
     // key: clear the form after each successful save
@@ -18,9 +17,7 @@ export function AnnouncementForm() {
       {state.saved ? <p role="status" className="rounded-lg bg-green-50 p-3 text-lg text-green-900">✓ Saved. It&apos;s on the website now (if its dates have started).</p> : null}
       <label className="block">
         <span className="text-lg">Message</span>
-        <textarea name="message" required maxLength={140} rows={2} onChange={(e) => setText(e.target.value)}
-          placeholder="e.g. 20% off all evening gowns this weekend" className={input} />
-        <span className="mt-1 block text-right text-sm text-stone">{text.length}/140</span>
+        <MessageBox />
       </label>
       <label className="block">
         <span className="text-lg">When tapped, open</span>
@@ -45,5 +42,16 @@ export function AnnouncementForm() {
         {pending ? "Saving…" : "Add announcement"}
       </button>
     </form>
+  );
+}
+
+function MessageBox() {
+  const [text, setText] = useState("");
+  return (
+    <>
+      <textarea name="message" required maxLength={140} rows={2} onChange={(e) => setText(e.target.value)}
+        placeholder="e.g. 20% off all evening gowns this weekend" className={input} />
+      <span className="mt-1 block text-right text-sm text-stone">{text.length}/140</span>
+    </>
   );
 }

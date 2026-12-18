@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AnnouncementActions } from "@/components/admin/AnnouncementActions";
 import { AnnouncementForm } from "@/components/admin/AnnouncementForm";
+import { ANNOUNCEMENT_LINKS } from "@/lib/announcements";
 import { requireAdmin } from "@/lib/auth";
 
 const day = new Intl.DateTimeFormat("en-KE", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
@@ -59,7 +60,7 @@ async function List() {
               <p className="mt-1 text-stone">
                 {a.starts_at ? `From ${day.format(new Date(a.starts_at))}` : "From now"}
                 {lastDay ? ` until ${day.format(lastDay)}` : ", no end date"}
-                {a.link_path ? ` · opens ${a.link_path}` : ""}
+                {a.link_path ? ` · tapping opens ${ANNOUNCEMENT_LINKS.find((l) => l.path === a.link_path)?.label ?? a.link_path}` : ""}
               </p>
               <div className="mt-3">
                 <AnnouncementActions id={a.id} active={a.is_active} />
