@@ -32,6 +32,18 @@ This is a **portfolio prototype**, built in phases:
   (today, 7 days, 30 days, 3, 6 and 12 months) and a chart, today vs a usual day, out-of-stock and
   almost-gone lists, best sellers, slow movers, and inventory (bought in, sold, remaining) per size.
 
+## What Phase 2 adds: checkout
+
+- **Shopping bag and checkout**: shoppers add sizes to a bag, enter name, email, Kenyan mobile number and delivery or in-store pickup, and accept the Privacy Notice.
+- **Payments**: with no payment key set, a clearly labelled **demo payment screen** simulates M-Pesa / Airtel Money (phone PIN prompt), card (test number 4084 0840 8408 4081 only) and Apple Pay. Adding a Paystack test key (`PAYSTACK_SECRET_KEY=sk_test_...`) switches to real Paystack checkout; live keys are refused unless `PAYSTACK_ALLOW_LIVE=true`.
+- **Stock goes down only after payment is confirmed**, in one locked database step (`finalize_paystack_payment`) that can never go below zero and ignores repeats. If the last piece sells to someone else first, the order is flagged **Needs refund**.
+- **Paystack webhook** (`/api/paystack/webhook`): checks Paystack's signature, re-checks the payment with Paystack, then confirms the order.
+- **Owner Orders tab**: to deliver, needs refund, delivered, unpaid; mark delivered/collected, mark refunded, erase a customer's details on request.
+- **Stock edits are + / − changes**, so a sale during editing is never overwritten. Additions count as stock received on the dashboard.
+- **Privacy Notice** page for Kenya's Data Protection Act, 2019. Unpaid checkouts are removed after 90 days and "Notify me" emails after 12 months.
+
+Setup: run `supabase/migrations/0005_checkout_and_payments.sql` in the Supabase SQL Editor, then add `SUPABASE_SECRET_KEY` (Supabase → Project Settings → API Keys → Secret keys) to Vercel's Environment Variables, and redeploy.
+
 ## How it is kept safe
 
 - **Database rules (Row Level Security).** Shoppers can only read live products and leave an email
